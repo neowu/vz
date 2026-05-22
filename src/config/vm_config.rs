@@ -79,8 +79,8 @@ pub fn sharing_directories(config: &VmConfig) -> Option<Retained<VZDirectoryShar
             VZVirtioFileSystemDeviceConfiguration::alloc(),
             &VZVirtioFileSystemDeviceConfiguration::macOSGuestAutomountTag(),
         );
-        let sharings = VZMultipleDirectoryShare::initWithDirectories(VZMultipleDirectoryShare::alloc(), &directories);
-        device.setShare(Some(&Retained::into_super(sharings)));
+        let shares = VZMultipleDirectoryShare::initWithDirectories(VZMultipleDirectoryShare::alloc(), &directories);
+        device.setShare(Some(&Retained::into_super(shares)));
         Some(Retained::into_super(device))
     }
 }

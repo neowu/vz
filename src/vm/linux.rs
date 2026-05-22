@@ -15,6 +15,7 @@ use objc2_virtualization::VZEFIBootLoader;
 use objc2_virtualization::VZEFIVariableStore;
 use objc2_virtualization::VZGenericPlatformConfiguration;
 use objc2_virtualization::VZGraphicsDeviceConfiguration;
+use objc2_virtualization::VZLinuxRosettaAbstractSocketCachingOptions;
 use objc2_virtualization::VZLinuxRosettaDirectoryShare;
 use objc2_virtualization::VZStorageDeviceConfiguration;
 use objc2_virtualization::VZUSBKeyboardConfiguration;
@@ -89,7 +90,14 @@ fn create_vm_config(
                 VZVirtioFileSystemDeviceConfiguration::alloc(),
                 ns_string!("rosetta"),
             );
-            device.setShare(Some(&Retained::into_super(VZLinuxRosettaDirectoryShare::new())));
+            let rosetta = VZLinuxRosettaDirectoryShare::new();
+            let options = VZLinuxRosettaAbstractSocketCachingOptions::initWithName_error(
+                VZLinuxRosettaAbstractSocketCachingOptions::alloc(),
+                ns_string!("rosetta"),
+            )
+            .unwrap_or_else(|err| panic!("failed to create rosetta cache options, err={}", err.localizedDescription()));
+            rosetta.setOptions(Some(&options));
+            device.setShare(Some(&Retained::into_super(rosetta)));
             sharings.push(Retained::into_super(device));
         }
         vz_config.setDirectorySharingDevices(&NSArray::from_retained_slice(&sharings));
@@ -157,13 +165,13 @@ fn mount_disk(mount: &Path) -> Retained<VZStorageDeviceConfiguration> {
 fn display(width: isize, height: isize) -> Retained<VZGraphicsDeviceConfiguration> {
     unsafe {
         let display = VZVirtioGraphicsDeviceConfiguration::new();
-        let scanout = VZVirtioGraphicsScanoutConfiguration::initWithWidthInPixels_heightInPixels(
+        let scan_out = VZVirtioGraphicsScanoutConfiguration::initWithWidthInPixels_heightInPixels(
             VZVirtioGraphicsScanoutConfiguration::alloc(),
             width,
             height,
         );
-        let scanouts = &NSArray::from_retained_slice(&[scanout]);
-        display.setScanouts(scanouts);
+        let scan_outs = &NSArray::from_retained_slice(&[scan_out]);
+        display.setScanouts(scan_outs);
         Retained::into_super(display)
     }
 }

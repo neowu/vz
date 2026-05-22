@@ -57,6 +57,19 @@ vz completion | tee ~/.config/fish/completions/vz.fish
 vz completion | sudo tee /usr/local/share/zsh/site-functions/_vz
 ```
 
+# Rosetta
+refer to https://developer.apple.com/documentation/virtualization/running_intel_binaries_in_linux_vms_with_rosetta
+```sh
+# here use debian as example, install binfmt-support
+apt install binfmt-support
+# mount rosetta directory on startup
+sed -i -E '$arosetta /run/rosetta virtiofs rw 0 2' /etc/fstab
+# install rosetta via systemd-binfmt.service 
+echo ':rosetta:M::\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00:\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/run/rosetta/rosetta:FOC' | tee /etc/binfmt.d/rosetta.conf
+# to enable AOT cache daemon, or make it as systemd service
+/run/rosetta/rosettad daemon &
+```
+
 # Notes
 * all data is stored at `~/.local/share/vz`
 * use `vz ls` to find ip, or check `cat /var/db/dhcpd_leases`
