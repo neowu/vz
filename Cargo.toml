@@ -22,8 +22,12 @@ libc = "*"
 
 [lints.rust]
 unused_crate_dependencies = "warn"
+unreachable-pub = "warn"
 
 [lints.clippy]
+# nursery
+missing_const_for_fn = "warn"
+needless_pass_by_ref_mut = "warn"
 # pedantic
 assigning_clones = "warn"
 borrow_as_ptr = "warn"
@@ -202,6 +206,8 @@ pathbuf_init_then_push = "warn"
 # pattern_type_mismatch = "warn" # currently can't used with tuple match: &(ref a, ref b), check in future
 pointer_format = "warn"
 precedence_bits = "warn"
+# print_stderr = "warn"
+# print_stdout = "warn"
 pub_without_shorthand = "warn"
 rc_buffer = "warn"
 rc_mutex = "warn"
@@ -211,7 +217,6 @@ rest_pat_in_fully_bound_structs = "warn"
 return_and_then = "warn"
 same_name_method = "warn"
 semicolon_inside_block = "warn"
-separated_literal_suffix = "warn"
 shadow_unrelated = "warn"
 str_to_string = "warn"
 string_lit_chars_any = "warn"
@@ -229,7 +234,7 @@ unseparated_literal_suffix = "warn"
 unused_result_ok = "warn"
 unused_trait_names = "warn"
 unwrap_in_result = "warn"
-# unwrap_used = "warn"
+unwrap_used = "warn"
 use_debug = "warn"
 verbose_file_reads = "warn"
 wildcard_enum_match_arm = "warn"

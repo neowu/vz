@@ -77,11 +77,11 @@ impl Run {
 
         let config = dir.load_config();
 
-        // must after vm_dir.load_config(), it cloese config file and release all fd
+        // must after vm_dir.load_config(), it closes config file and release all fd
         // must hold lock reference, otherwise fd will be deallocated, and release all locks
         let _lock = dir.lock();
 
-        let marker = MainThreadMarker::new().unwrap();
+        let marker = MainThreadMarker::new().expect("must be in main thread");
         let vm = match config.os {
             Os::Linux => linux::create_vm(&dir, &config, self.gui, self.mount.as_ref()),
             Os::MacOs => mac_os::create_vm(&dir, &config, marker),
@@ -122,7 +122,7 @@ fn run_in_background(name: &str) {
     if let Ok(metadata) = log_path.metadata()
         && (!metadata.is_file() || metadata.permissions().readonly())
     {
-        panic!("log file is not writable, path={}", log_path.to_string_lossy());
+        panic!("log file is not writable, path={}", log_path.display());
     }
 
     let mut command =
@@ -131,7 +131,7 @@ fn run_in_background(name: &str) {
     command.stdout(log_file_io(&log_path));
     command.stderr(log_file_io(&log_path));
     command.spawn().unwrap_or_else(|err| panic!("failed to run command, err={err}"));
-    info!("vm launched in background, check log in {}", log_path.to_string_lossy());
+    info!("vm launched in background, check log in {}", log_path.display());
 }
 
 fn log_file_io(log_path: &PathBuf) -> Stdio {
@@ -145,16 +145,17 @@ fn log_file_io(log_path: &PathBuf) -> Stdio {
 }
 
 fn handle_signal(name: String, vm: Arc<MainThreadBound<Retained<VZVirtualMachine>>>) {
-    let mut signals = Signals::new([SIGTERM, SIGINT, SIGQUIT]).unwrap();
+    let mut signals = Signals::new([SIGTERM, SIGINT, SIGQUIT]).expect("value must be valid");
     thread::spawn(move || {
-        let signal = signals.forever().next().unwrap();
-        info!(name, pid = process::id(), signal, "received signal");
-        match signal {
-            SIGTERM | SIGINT | SIGQUIT => {
-                vm::stop_vm(&name, &vm);
-            }
-            _ => {
-                info!("signal ignored");
+        if let Some(signal) = signals.forever().next() {
+            info!(name, pid = process::id(), signal, "received signal");
+            match signal {
+                SIGTERM | SIGINT | SIGQUIT => {
+                    vm::stop_vm(&name, &vm);
+                }
+                _ => {
+                    info!("signal ignored");
+                }
             }
         }
     });
@@ -203,7 +204,7 @@ fn run_gui(
         machine_view.setAutoresizingMask(
             NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewHeightSizable,
         );
-        window.contentView().unwrap().addSubview(&machine_view);
+        window.contentView().expect("failed to get content view").addSubview(&machine_view);
     }
 
     let proto: Retained<ProtocolObject<dyn NSWindowDelegate>> =

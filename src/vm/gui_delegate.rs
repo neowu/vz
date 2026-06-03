@@ -16,7 +16,7 @@ use objc2_virtualization::VZVirtualMachine;
 
 use crate::vm;
 
-pub struct Ivars {
+pub(crate) struct Ivars {
     vm: Arc<MainThreadBound<Retained<VZVirtualMachine>>>,
     name: Retained<NSString>,
 }
@@ -26,7 +26,7 @@ define_class!(
     #[thread_kind = MainThreadOnly]
     #[name = "GuiDelegate"]
     #[ivars = Ivars]
-    pub struct GuiDelegate;
+    pub(crate) struct GuiDelegate;
 
     unsafe impl NSObjectProtocol for GuiDelegate {}
 
@@ -40,7 +40,7 @@ define_class!(
 );
 
 impl GuiDelegate {
-    pub fn new(
+    pub(crate) fn new(
         marker: MainThreadMarker,
         vm: Arc<MainThreadBound<Retained<VZVirtualMachine>>>,
         name: &str,

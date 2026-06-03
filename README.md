@@ -1,6 +1,6 @@
 A lightweight virtual machine tool, for personal use.
 
-only support Apple Silicon and macOS Sonoma+
+only support Apple Silicon and macOS
 
 # Features
 * create and run both Linux and MacOS VM

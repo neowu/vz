@@ -22,7 +22,7 @@ impl List {
         for entry in fs::read_dir(home_dir).unwrap_or_else(|err| panic!("failed to read dir, err={err}")) {
             let path = entry.unwrap_or_else(|err| panic!("failed to read dir, err={err}")).path();
             if path.is_dir() {
-                let dir = vm_dir::vm_dir(&path.file_name().unwrap().to_string_lossy());
+                let dir = vm_dir::vm_dir(&path.file_name().expect("path must be absolute").to_string_lossy());
                 if dir.initialized() {
                     let name = dir.name();
 

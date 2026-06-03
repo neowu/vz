@@ -13,13 +13,13 @@ impl Ipsw {
         let (tx, rx) = channel();
         let block = StackBlock::new(move |image: *mut VZMacOSRestoreImage, err: *mut NSError| {
             assert!(err.is_null(), "failed to fetch macos image, err={}", unsafe { (*err).localizedDescription() });
-            let url = unsafe { (*image).URL().absoluteString().unwrap() };
-            tx.send(url).unwrap();
+            let url = unsafe { (*image).URL().absoluteString().expect("value must be valid") };
+            tx.send(url).expect("failed to send value");
         });
         unsafe {
             VZMacOSRestoreImage::fetchLatestSupportedWithCompletionHandler(&block);
         };
-        let url = rx.recv().unwrap();
+        let url = rx.recv().expect("failed to receive value");
         println!("{url}");
     }
 }

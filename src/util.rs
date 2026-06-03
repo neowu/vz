@@ -1,3 +1,3 @@
-pub mod file_lock;
-pub mod json;
-pub mod path;
+pub(crate) mod file_lock;
+pub(crate) mod json;
+pub(crate) mod path;

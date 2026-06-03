@@ -40,7 +40,7 @@ use crate::config::vm_config::VmConfig;
 use crate::config::vm_dir::VmDir;
 use crate::util::path::PathExtension as _;
 
-pub fn create_vm(dir: &VmDir, config: &VmConfig, marker: MainThreadMarker) -> Retained<VZVirtualMachine> {
+pub(crate) fn create_vm(dir: &VmDir, config: &VmConfig, marker: MainThreadMarker) -> Retained<VZVirtualMachine> {
     info!("create macOS vm");
     let vz_config = create_vm_config(dir, config, marker);
     unsafe {
@@ -51,16 +51,17 @@ pub fn create_vm(dir: &VmDir, config: &VmConfig, marker: MainThreadMarker) -> Re
     }
 }
 
-pub fn hardware_model(base64_string: &str) -> Retained<VZMacHardwareModel> {
+pub(crate) fn hardware_model(base64_string: &str) -> Retained<VZMacHardwareModel> {
     unsafe {
         let data_representation = NSData::initWithBase64EncodedString_options(
             NSData::alloc(),
             &NSString::from_str(base64_string),
             NSDataBase64DecodingOptions::empty(),
         )
-        .unwrap();
+        .expect("value must be valid");
 
-        VZMacHardwareModel::initWithDataRepresentation(VZMacHardwareModel::alloc(), &data_representation).unwrap()
+        VZMacHardwareModel::initWithDataRepresentation(VZMacHardwareModel::alloc(), &data_representation)
+            .expect("failed to create hardware model")
     }
 }
 
@@ -119,8 +120,11 @@ fn platform(dir: &VmDir, config: &VmConfig) -> Retained<VZPlatformConfiguration>
             VZMacAuxiliaryStorage::alloc(),
             &dir.nvram_path.to_ns_url(),
         )));
-        platform.setHardwareModel(&hardware_model(config.hardware_model.as_ref().unwrap()));
-        platform.setMachineIdentifier(&machine_identifier(config.machine_identifier.as_ref().unwrap()));
+        platform
+            .setHardwareModel(&hardware_model(config.hardware_model.as_ref().expect("mac os must be hardware model")));
+        platform.setMachineIdentifier(&machine_identifier(
+            config.machine_identifier.as_ref().expect("mac os must be machine identifier"),
+        ));
         Retained::into_super(platform)
     }
 }
@@ -145,7 +149,7 @@ fn disk(disk: &Path) -> Retained<VZStorageDeviceConfiguration> {
 }
 
 fn display(width: isize, height: isize, marker: MainThreadMarker) -> Retained<VZGraphicsDeviceConfiguration> {
-    let screen = NSScreen::mainScreen(marker).unwrap();
+    let screen = NSScreen::mainScreen(marker).expect("failed to get main screen");
     unsafe {
         let display = VZMacGraphicsDeviceConfiguration::new();
         display.setDisplays(&NSArray::from_retained_slice(&[
@@ -166,8 +170,8 @@ fn machine_identifier(base64_string: &str) -> Retained<VZMacMachineIdentifier> {
             &NSString::from_str(base64_string),
             NSDataBase64DecodingOptions::empty(),
         )
-        .unwrap();
+        .expect("value must be valid");
         VZMacMachineIdentifier::initWithDataRepresentation(VZMacMachineIdentifier::alloc(), &data_representation)
-            .unwrap()
+            .expect("failed to create machine identifier")
     }
 }

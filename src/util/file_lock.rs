@@ -4,14 +4,14 @@ use std::path::Path;
 
 use libc::pid_t;
 
-pub struct FileLock {
+pub(crate) struct FileLock {
     fd: RawFd,
 }
 
 impl FileLock {
     // fd returned by File.as_raw_fd() doesn't work with fcntl
-    pub fn new(path: &Path) -> Self {
-        let path = CString::new(path.to_string_lossy().as_bytes()).unwrap();
+    pub(crate) fn new(path: &Path) -> Self {
+        let path = CString::new(path.to_string_lossy().as_bytes()).expect("value must be valid");
         let fd = unsafe { libc::open(path.as_ptr(), libc::O_WRONLY) };
         Self { fd }
     }
@@ -19,7 +19,7 @@ impl FileLock {
     // refer to "man fcntl", once process obtain the lock, it must not reopen fd and close if,
     // close fd will release all locks of current process !!! e.g. lock one file, then read the file / close file
     // https://apenwarr.ca/log/20101213
-    pub fn lock(&self) -> bool {
+    pub(crate) fn lock(&self) -> bool {
         let lock = libc::flock {
             l_start: 0,
             l_len: 0,
@@ -32,7 +32,7 @@ impl FileLock {
     }
 
     // return pid of write lock owner
-    pub fn pid(&self) -> Option<pid_t> {
+    pub(crate) fn pid(&self) -> Option<pid_t> {
         let mut lock = libc::flock {
             l_start: 0,
             l_len: 0,

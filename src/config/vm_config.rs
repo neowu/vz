@@ -20,7 +20,7 @@ use serde::Serialize;
 use crate::util::path::PathExtension as _;
 
 #[derive(Serialize, Deserialize, Debug, Clone, clap::ValueEnum)]
-pub enum Os {
+pub(crate) enum Os {
     #[serde(rename = "linux")]
     #[clap(name = "linux")]
     Linux,
@@ -30,7 +30,7 @@ pub enum Os {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct VmConfig {
+pub(crate) struct VmConfig {
     pub os: Os,
     pub cpu: usize,
     pub ram: u64,
@@ -45,18 +45,18 @@ pub struct VmConfig {
     pub machine_identifier: Option<String>,
 }
 
-pub fn network(config: &VmConfig) -> Retained<VZNetworkDeviceConfiguration> {
+pub(crate) fn network(config: &VmConfig) -> Retained<VZNetworkDeviceConfiguration> {
     unsafe {
         let network = VZVirtioNetworkDeviceConfiguration::new();
         network.setAttachment(Some(&VZNATNetworkDeviceAttachment::new()));
-        let mac_address =
-            VZMACAddress::initWithString(VZMACAddress::alloc(), &NSString::from_str(&config.mac_address)).unwrap();
+        let mac_address = VZMACAddress::initWithString(VZMACAddress::alloc(), &NSString::from_str(&config.mac_address))
+            .expect("failed to create mac address");
         network.setMACAddress(&mac_address);
         Retained::into_super(network)
     }
 }
 
-pub fn sharing_directories(config: &VmConfig) -> Option<Retained<VZDirectorySharingDeviceConfiguration>> {
+pub(crate) fn sharing_directories(config: &VmConfig) -> Option<Retained<VZDirectorySharingDeviceConfiguration>> {
     if config.sharing.is_empty() {
         return None;
     }

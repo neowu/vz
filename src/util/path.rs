@@ -6,7 +6,7 @@ use objc2::rc::Retained;
 use objc2_foundation::NSString;
 use objc2_foundation::NSURL;
 
-pub trait PathExtension {
+pub(crate) trait PathExtension {
     fn to_absolute_path(&self) -> PathBuf;
 
     fn to_ns_url(&self) -> Retained<NSURL>;
@@ -15,7 +15,11 @@ pub trait PathExtension {
 impl PathExtension for Path {
     fn to_absolute_path(&self) -> PathBuf {
         if self.starts_with("~") {
-            return PathBuf::from(format!("{}/{}", env!("HOME"), self.strip_prefix("~").unwrap().to_string_lossy()));
+            return PathBuf::from(format!(
+                "{}/{}",
+                env!("HOME"),
+                self.strip_prefix("~").expect("checked in precondition").to_string_lossy()
+            ));
         }
         PathBuf::from(self)
     }

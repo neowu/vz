@@ -62,11 +62,16 @@ impl Create {
 
         match self.os {
             Os::Linux => create_linux(&temp_dir, self.cpu, self.ram),
-            Os::MacOs => create_macos(&temp_dir, &self.ipsw.as_ref().unwrap().to_absolute_path(), self.cpu, self.ram),
+            Os::MacOs => create_macos(
+                &temp_dir,
+                &self.ipsw.as_ref().expect("value is validated").to_absolute_path(),
+                self.cpu,
+                self.ram,
+            ),
         }
 
         let vm_dir = vm_dir::vm_dir(&self.name);
-        info!("move vm dir, from={}, to={}", temp_dir.dir.to_string_lossy(), vm_dir.dir.to_string_lossy());
+        info!("move vm dir, from={}, to={}", temp_dir.dir.display(), vm_dir.dir.display());
         fs::rename(&temp_dir.dir, &vm_dir.dir).unwrap_or_else(|err| panic!("failed to rename dir, err={err}"));
         info!(name = self.name, "vm created, config={}", vm_dir.config_path.to_string_lossy());
     }
@@ -163,10 +168,10 @@ fn load_mac_os_restore_image(ipsw: &Path) -> Retained<VZMacOSRestoreImage> {
     unsafe {
         let block = StackBlock::new(move |image: *mut VZMacOSRestoreImage, err: *mut NSError| {
             assert!(err.is_null(), "failed to load image, err={}", (*err).localizedDescription());
-            let image = Retained::from_raw(image).unwrap();
-            tx.send(image).unwrap();
+            let image = Retained::from_raw(image).expect("value must be valid");
+            tx.send(image).expect("failed to send value");
         });
         VZMacOSRestoreImage::loadFileURL_completionHandler(&ipsw.to_ns_url(), &block);
     };
-    rx.recv().unwrap()
+    rx.recv().expect("failed to receive value")
 }

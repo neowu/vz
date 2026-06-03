@@ -32,7 +32,7 @@ use tracing::info;
 
 use crate::util::path::PathExtension as _;
 
-pub fn install(vm: &Retained<VZVirtualMachine>, ipsw: &Path, marker: MainThreadMarker) {
+pub(crate) fn install(vm: &Retained<VZVirtualMachine>, ipsw: &Path, marker: MainThreadMarker) {
     let installer = unsafe {
         VZMacOSInstaller::initWithVirtualMachine_restoreImageURL(VZMacOSInstaller::alloc(), vm, &ipsw.to_ns_url())
     };
@@ -77,11 +77,11 @@ define_class!(
             change: Option<&NSDictionary<NSKeyValueChangeKey, AnyObject>>,
             _context: *mut c_void,
         ) {
-            if let Some(change) = change {
-                let new_value = change.objectForKey(ns_string!("new")).unwrap();
-                let percent: Retained<NSNumber> = unsafe { Retained::cast_unchecked(new_value) };
-                info!("install progress: {:.2}%", percent.floatValue() * 100.0);
-            }
+            if let Some(change) = change
+                && let Some(new_value) = change.objectForKey(ns_string!("new")) {
+                    let percent: Retained<NSNumber> = unsafe { Retained::cast_unchecked(new_value) };
+                    info!("install progress: {:.2}%", percent.floatValue() * 100.0);
+                }
         }
     }
 );

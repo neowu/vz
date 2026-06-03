@@ -47,7 +47,7 @@ define_class!(
 );
 
 impl VmDelegate {
-    pub fn new() -> Retained<Self> {
+    pub(crate) fn new() -> Retained<Self> {
         unsafe { msg_send![VmDelegate::alloc(), init] }
     }
 }

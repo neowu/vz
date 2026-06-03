@@ -1,2 +1,2 @@
-pub mod vm_config;
-pub mod vm_dir;
+pub(crate) mod vm_config;
+pub(crate) mod vm_dir;

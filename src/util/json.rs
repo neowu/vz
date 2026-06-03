@@ -3,14 +3,14 @@ use std::fmt;
 use serde::Serialize;
 use serde::de;
 
-pub fn from_json<'a, T>(json: &'a str) -> T
+pub(crate) fn from_json<'a, T>(json: &'a str) -> T
 where
     T: de::Deserialize<'a>,
 {
     serde_json::from_str(json).unwrap_or_else(|err| panic!("failed to deserialize, json={json}, err={err}"))
 }
 
-pub fn to_json_pretty<T>(object: &T) -> String
+pub(crate) fn to_json_pretty<T>(object: &T) -> String
 where
     T: Serialize + fmt::Debug,
 {
@@ -18,7 +18,7 @@ where
         .unwrap_or_else(|err| panic!("failed to serialize, object={object:?}, err={err}"))
 }
 
-pub fn to_json_value<T>(enum_value: &T) -> String
+pub(crate) fn to_json_value<T>(enum_value: &T) -> String
 where
     T: Serialize + fmt::Debug,
 {
@@ -33,7 +33,7 @@ mod tests {
     use crate::util::json;
 
     #[derive(Serialize, Debug)]
-    pub enum Os {
+    enum Os {
         #[serde(rename = "linux")]
         Linux,
         #[serde(rename = "macOS")]

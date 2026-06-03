@@ -36,7 +36,12 @@ use crate::config::vm_config::VmConfig;
 use crate::config::vm_dir::VmDir;
 use crate::util::path::PathExtension as _;
 
-pub fn create_vm(dir: &VmDir, config: &VmConfig, gui: bool, mount: Option<&PathBuf>) -> Retained<VZVirtualMachine> {
+pub(crate) fn create_vm(
+    dir: &VmDir,
+    config: &VmConfig,
+    gui: bool,
+    mount: Option<&PathBuf>,
+) -> Retained<VZVirtualMachine> {
     info!("create linux vm");
     let vz_config = create_vm_config(dir, config, gui, mount);
     unsafe {

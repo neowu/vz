@@ -32,7 +32,7 @@ impl Install {
         let _lock = dir.lock();
 
         info!("install macOS");
-        let marker = MainThreadMarker::new().unwrap();
+        let marker = MainThreadMarker::new().expect("must be in main thread");
         let vm = mac_os::create_vm(&dir, &config, marker);
         mac_os_installer::install(&vm, &self.ipsw.to_absolute_path(), marker);
     }

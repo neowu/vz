@@ -13,13 +13,13 @@ use tracing::error;
 use tracing::info;
 use tracing::info_span;
 
-pub mod gui_delegate;
-pub mod linux;
-pub mod mac_os;
-pub mod mac_os_installer;
-pub mod vm_delegate;
+pub(crate) mod gui_delegate;
+pub(crate) mod linux;
+pub(crate) mod mac_os;
+pub(crate) mod mac_os_installer;
+pub(crate) mod vm_delegate;
 
-pub fn start_vm(vm: &MainThreadBound<Retained<VZVirtualMachine>>) {
+pub(crate) fn start_vm(vm: &MainThreadBound<Retained<VZVirtualMachine>>) {
     run_on_main(|marker| {
         info!("start vm");
         let vm = vm.get(marker);
@@ -37,13 +37,13 @@ pub fn start_vm(vm: &MainThreadBound<Retained<VZVirtualMachine>>) {
     });
 }
 
-pub fn stop_vm(name: &str, vm: &MainThreadBound<Retained<VZVirtualMachine>>) {
+pub(crate) fn stop_vm(name: &str, vm: &MainThreadBound<Retained<VZVirtualMachine>>) {
     run_on_main(|marker| {
         let span = info_span!("stop_vm", name, pid = process::id());
         let _enter = span.enter();
         info!("stop vm");
         if request_stop_vm(vm.get(marker)) {
-            let timeout = DispatchTime::try_from(Duration::from_secs(15)).unwrap();
+            let timeout = DispatchTime::try_from(Duration::from_secs(15)).expect("value must be valid");
             let result = DispatchQueue::main().after(timeout, || force_stop_vm(vm));
             if let Err(err) = result {
                 error!("failed to queue force_stop_vm, err={err:?}");
